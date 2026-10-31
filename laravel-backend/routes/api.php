@@ -1,0 +1,22 @@
+<?php
+
+use App\Http\Controllers\HumanResourcesPayrollController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Product1Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::apiResource('products1', Product1Controller::class);
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+Route::post('/payroll', [HumanResourcesPayrollController::class, 'payroll']);
+
+Route::post('/payroll/calculate', [
+    App\Http\Controllers\PayrollController::class,
+    'calculate'
+]);
+
+Route::apiResource('products', ProductController::class);

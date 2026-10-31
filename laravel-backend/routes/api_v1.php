@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderProductController;
+use App\Http\Controllers\AddressController;
+use App\Http\Controllers\ReviewController;
+
+Route::apiResource('categories', CategoryController::class);
+
+Route::get('products/queries', [ProductController::class, 'queries']);
+
+Route::apiResource('products', ProductController::class);
+
+Route::apiResource('orders', OrderController::class);
+
+Route::apiResource('order-products', OrderProductController::class);
+
+Route::apiResource('addresses', AddressController::class);
+
+Route::apiResource('reviews', ReviewController::class);
