@@ -1,0 +1,56 @@
+.dashboard {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px;
+    font-family: system-ui, sans-serif;
+    color: #222;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.dashboard-card-label {
+    font-size: 13px;
+    color: #666;
+}
+
+.dashboard-card-value {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+.dashboard-table th {
+    background: #f3f3f3;
+    font-size: 13px;
+}
+
+.dashboard-message {
+    text-align: center;
+    margin: 40px;
+}

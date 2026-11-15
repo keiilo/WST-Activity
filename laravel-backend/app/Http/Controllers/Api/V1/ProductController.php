@@ -4,26 +4,54 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ProductResource;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderProduct;
 use App\Models\Product;
 use App\Traits\ApiResponses;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
     use ApiResponses;
 
-    public function index()
+    /**
+     * Display a paginated list of products (10 per page) with their category.
+     */
+    public function index(): JsonResponse
     {
         $products = Product::with('category')
             ->paginate(10);
 
         return $this->ok(
             'Products retrieved successfully',
-            ProductResource::collection($products)
+            ProductResource::collection($products)->response()->getData(true)
         );
     }
 
-    public function show(Product $product)
+    /**
+     * Store a newly created product.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'price' => 'required|numeric|min:0',
+        ]);
+
+        $product = Product::create($validated)->load('category');
+
+        return $this->success('Product created successfully', new ProductResource($product), 201);
+    }
+
+    /**
+     * Display one product.
+     */
+    public function show(Product $product): JsonResponse
     {
         $product->load('category');
 
@@ -33,139 +61,174 @@ class ProductController extends Controller
         );
     }
 
-    public function queries()
+    /**
+     * Update the given product.
+     */
+    public function update(Request $request, Product $product): JsonResponse
     {
-        // A. Basic Queries
+        $validated = $request->validate([
+            'category_id' => 'sometimes|required|exists:categories,id',
+            'name' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'price' => 'sometimes|required|numeric|min:0',
+        ]);
 
-        $selectNamePrice = Product::select('name', 'price')->get();
+        $product->update($validated);
+        $product->load('category');
 
-        $withCategory = Product::with('category')->get();
+        return $this->ok('Product updated successfully', new ProductResource($product));
+    }
 
-        $selectIdNameOrderByPrice = Product::select('id', 'name')
+    /**
+     * Delete the given product.
+     */
+    public function destroy(Product $product): JsonResponse
+    {
+        $product->delete();
+
+        return $this->ok('Product deleted successfully');
+    }
+
+    /**
+     * Run the Eloquent query examples from Activity 5 and return all results.
+     */
+    public function queries(): JsonResponse
+    {
+        // =========================================================
+        // A. QUERYING TABLES
+        // =========================================================
+
+        // Get the name and price columns from the table.
+        $nameAndPrice = Product::select('name', 'price')->get();
+
+        // Load products with their category (avoids N+1 queries).
+        $productsWithCategory = Product::with('category')->get();
+
+        // Get the product id and name, ordered by price ascending.
+        $productsOrderedByPrice = Product::select('id', 'name')
             ->orderBy('price', 'asc')
             ->get();
 
-        $limitFive = Product::limit(5)->get();
+        // Get the first 5 rows from the products table.
+        $firstFiveProducts = Product::limit(5)->get();
 
-        // B. Filtering Queries
+        // =========================================================
+        // B. FILTERING DATA
+        // =========================================================
 
-        $priceGreaterThanOrEqual3 = Product::where('price', '>=', 3)->get();
+        // Get products with a price more than or equal to 3.
+        $priceGreaterThanOrEqual = Product::where('price', '>=', 3)->get();
 
-        $electronics = Product::whereHas('category', function ($query) {
-            $query->where('name', 'Electronics');
+        // Get products in the 'Electronics' category.
+        $electronics = Product::whereHas('category', function ($q) {
+            $q->where('name', 'Electronics');
         })->get();
 
-        // C. Aggregate Queries
+        // =========================================================
+        // C. AGGREGATING DATA
+        // =========================================================
 
-        $sumPrice = round(Product::sum('price'), 2);
+        // Get the total price across all products.
+        $totalPrice = Product::sum('price');
 
-        $avgPrice = round(Product::avg('price'), 2);
+        // Get the average price per product.
+        $averagePrice = Product::avg('price');
 
-        $maxPrice = round(Product::max('price'), 2);
+        // Get the product with the highest price.
+        $highestPrice = Product::max('price');
 
-        $minPrice = round(Product::min('price'), 2);
+        // Get the product with the lowest price.
+        $lowestPrice = Product::min('price');
 
-        // D. Join and Group Queries
+        // =========================================================
+        // D. GROUPING, FILTERING, AND SORTING
+        // =========================================================
 
-        $totalPricePerCategory = DB::table('products')
-            ->join(
-                'categories',
-                'products.category_id',
-                '=',
-                'categories.id'
-            )
-            ->select(
-                'categories.name as category',
-                DB::raw('ROUND(SUM(products.price), 2) as total_price')
-            )
-            ->groupBy('categories.id', 'categories.name')
+        // Get the total price of products for each category.
+        $totalPricePerCategory = Product::join('categories', 'products.category_id', '=', 'categories.id')
+            ->select('categories.name', DB::raw('SUM(products.price) as total_price'))
+            ->groupBy('categories.name')
             ->get();
 
-        $averagePricePerCategory = DB::table('products')
-            ->join(
-                'categories',
-                'products.category_id',
-                '=',
-                'categories.id'
-            )
-            ->select(
-                'categories.name as category',
-                DB::raw('ROUND(AVG(products.price), 2) as average_price')
-            )
-            ->groupBy('categories.id', 'categories.name')
+        // Get the average price for each category.
+        $averagePricePerCategory = Product::join('categories', 'products.category_id', '=', 'categories.id')
+            ->select('categories.name', DB::raw('AVG(products.price) as avg_price'))
+            ->groupBy('categories.name')
             ->get();
 
-        $minimumPricePerCategory = DB::table('products')
-            ->join(
-                'categories',
-                'products.category_id',
-                '=',
-                'categories.id'
-            )
-            ->select(
-                'categories.name as category',
-                DB::raw('ROUND(MIN(products.price), 2) as minimum_price')
-            )
-            ->groupBy('categories.id', 'categories.name')
+        // Get the product with the lowest price per category.
+        $lowestPricePerCategory = Product::join('categories', 'products.category_id', '=', 'categories.id')
+            ->select('categories.name', DB::raw('MIN(products.price) as min_price'))
+            ->groupBy('categories.name')
             ->get();
 
-        $averagePriceAscending = DB::table('products')
-            ->join(
-                'categories',
-                'products.category_id',
-                '=',
-                'categories.id'
-            )
-            ->select(
-                'categories.name as category',
-                DB::raw('ROUND(AVG(products.price), 2) as average_price')
-            )
-            ->groupBy('categories.id', 'categories.name')
-            ->orderBy('average_price', 'asc')
+        // Get the average price per category, sorted ascending.
+        $averagePriceSorted = Product::join('categories', 'products.category_id', '=', 'categories.id')
+            ->select('categories.name', DB::raw('AVG(products.price) as avg_price'))
+            ->groupBy('categories.name')
+            ->orderBy('avg_price', 'asc')
             ->get();
 
-        $electronicsAndBooks = DB::table('products')
-            ->join(
-                'categories',
-                'products.category_id',
-                '=',
-                'categories.id'
-            )
-            ->whereIn(
-                'categories.name',
-                ['Electronics', 'Books']
-            )
-            ->select(
-                'categories.name as category',
-                DB::raw('ROUND(AVG(products.price), 2) as average_price')
-            )
-            ->groupBy('categories.id', 'categories.name')
+        // Get the average price for 'Electronics' and 'Books' categories.
+        $electronicsAndBooks = Product::join('categories', 'products.category_id', '=', 'categories.id')
+            ->whereIn('categories.name', ['Electronics', 'Books'])
+            ->select('categories.name', DB::raw('AVG(products.price) as avg_price'))
+            ->groupBy('categories.name')
             ->get();
+
+        // =========================================================
+        // RETURN ALL RESULTS AS JSON
+        // =========================================================
 
         $queryResults = [
-            'select_name_price' => $selectNamePrice,
-            'with_category' => $withCategory,
-            'select_id_name_order_by_price' => $selectIdNameOrderByPrice,
-            'limit_five' => $limitFive,
+            'name_and_price' => $nameAndPrice,
+            'products_with_category' => $productsWithCategory,
+            'products_ordered_by_price' => $productsOrderedByPrice,
+            'first_five_products' => $firstFiveProducts,
 
-            'price_greater_than_or_equal_3' => $priceGreaterThanOrEqual3,
+            'price_greater_than_or_equal' => $priceGreaterThanOrEqual,
             'electronics' => $electronics,
 
-            'sum_price' => $sumPrice,
-            'avg_price' => $avgPrice,
-            'max_price' => $maxPrice,
-            'min_price' => $minPrice,
+            'total_price' => $totalPrice,
+            'average_price' => $averagePrice,
+            'highest_price' => $highestPrice,
+            'lowest_price' => $lowestPrice,
 
             'total_price_per_category' => $totalPricePerCategory,
             'average_price_per_category' => $averagePricePerCategory,
-            'minimum_price_per_category' => $minimumPricePerCategory,
-            'average_price_ascending' => $averagePriceAscending,
+            'lowest_price_per_category' => $lowestPricePerCategory,
+            'average_price_sorted' => $averagePriceSorted,
             'electronics_and_books' => $electronicsAndBooks,
         ];
 
-        return $this->success(
-            'Query results retrieved successfully',
-            $queryResults
-        );
+        return $this->success('Query results retrieved successfully', $queryResults);
+    }
+
+    /**
+     * Return real aggregate numbers for the dashboard.
+     *
+     * The schema has no stock column, so figures are based on the catalog
+     * (products.price) and on what was ordered (order_products.quantity).
+     */
+    public function stats(): JsonResponse
+    {
+        $recentProducts = Product::with('category')
+            ->latest()
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        $stats = [
+            'total_products' => Product::count(),
+            'total_categories' => Category::count(),
+            'total_orders' => Order::count(),
+            'total_units_ordered' => (int) OrderProduct::sum('quantity'),
+            'catalog_value' => round((float) Product::sum('price'), 2),
+            'sales_value' => round((float) OrderProduct::join('products', 'order_products.product_id', '=', 'products.id')
+                ->sum(DB::raw('order_products.quantity * products.price')), 2),
+            'recent_products' => ProductResource::collection($recentProducts),
+        ];
+
+        return $this->ok('Product stats retrieved successfully', $stats);
     }
 }

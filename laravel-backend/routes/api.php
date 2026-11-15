@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\HumanResourcesPayrollController;
-use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\Product1Controller;
+use App\Http\Controllers\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,8 +16,8 @@ Route::get('/user', function (Request $request) {
 Route::post('/payroll', [HumanResourcesPayrollController::class, 'payroll']);
 
 Route::post('/payroll/calculate', [
-    App\Http\Controllers\PayrollController::class,
-    'calculate'
+    PayrollController::class,
+    'calculate',
 ]);
 
-Route::apiResource('products', ProductController::class);
+Route::apiResource('products', ProductController::class)->names('legacy.products');

@@ -17,7 +17,7 @@ class ProductResource extends JsonResource
                 'name' => $this->name,
 
                 'description' => $this->when(
-                    $request->routeIs('products.index') === false,
+                    ! $request->routeIs('products.index'),
                     $this->description
                 ),
 
@@ -43,8 +43,9 @@ class ProductResource extends JsonResource
             ],
 
             'links' => [
-                'self' => url(
-                    '/api/v1/products/' . $this->id
+                'self' => route(
+                    'products.show',
+                    ['product' => $this->id]
                 ),
             ],
         ];
