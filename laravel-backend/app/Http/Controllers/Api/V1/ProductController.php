@@ -18,12 +18,27 @@ class ProductController extends Controller
     use ApiResponses;
 
     /**
-     * Display a paginated list of products (10 per page) with their category.
+     * Display a paginated list of products with their category.
+     * Accepts ?search= (name, description or category name) and ?per_page= (default 10, max 50).
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $products = Product::with('category')
-            ->paginate(10);
+        $query = Product::with('category');
+
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('description', 'like', "%{$searchTerm}%")
+                    ->orWhereHas('category', function ($c) use ($searchTerm) {
+                        $c->where('name', 'like', "%{$searchTerm}%");
+                    });
+            });
+        }
+
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 50);
+
+        $products = $query->latest()->latest('id')->paginate($perPage);
 
         return $this->ok(
             'Products retrieved successfully',
@@ -32,7 +47,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Store a newly created product.
+     * Store a newly created product (multipart form data, optional photo upload).
      */
     public function store(Request $request): JsonResponse
     {
@@ -41,7 +56,13 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:255',
             'price' => 'required|numeric|min:0',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
+
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('products', 'public');
+            $validated['photo'] = asset('storage/'.$path);
+        }
 
         $product = Product::create($validated)->load('category');
 
@@ -227,8 +248,72 @@ class ProductController extends Controller
             'sales_value' => round((float) OrderProduct::join('products', 'order_products.product_id', '=', 'products.id')
                 ->sum(DB::raw('order_products.quantity * products.price')), 2),
             'recent_products' => ProductResource::collection($recentProducts),
+            'categories' => $this->categoryBreakdown(),
+            'sales_by_month' => $this->salesByMonth(),
         ];
 
         return $this->ok('Product stats retrieved successfully', $stats);
+    }
+
+    /**
+     * Per category: how many products it has, units ordered, and sales value.
+     */
+    private function categoryBreakdown(): array
+    {
+        $productCounts = Product::select('category_id', DB::raw('COUNT(*) as total'))
+            ->groupBy('category_id')
+            ->pluck('total', 'category_id');
+
+        $sales = OrderProduct::join('products', 'order_products.product_id', '=', 'products.id')
+            ->select(
+                'products.category_id',
+                DB::raw('SUM(order_products.quantity) as units'),
+                DB::raw('SUM(order_products.quantity * products.price) as sales')
+            )
+            ->groupBy('products.category_id')
+            ->get()
+            ->keyBy('category_id');
+
+        return Category::orderBy('id')->get()->map(fn (Category $category) => [
+            'id' => $category->id,
+            'name' => ucwords($category->name),
+            'products' => (int) ($productCounts[$category->id] ?? 0),
+            'units' => (int) ($sales[$category->id]->units ?? 0),
+            'sales' => round((float) ($sales[$category->id]->sales ?? 0), 2),
+        ])->all();
+    }
+
+    /**
+     * Orders and sales value for each of the last 12 months (months with no orders are 0).
+     */
+    private function salesByMonth(): array
+    {
+        $start = now()->startOfMonth()->subMonths(11);
+
+        $rows = Order::join('order_products', 'orders.id', '=', 'order_products.order_id')
+            ->join('products', 'order_products.product_id', '=', 'products.id')
+            ->where('orders.date', '>=', $start->toDateString())
+            ->select(
+                DB::raw("DATE_FORMAT(orders.date, '%Y-%m') as month"),
+                DB::raw('COUNT(DISTINCT orders.id) as orders'),
+                DB::raw('SUM(order_products.quantity * products.price) as sales')
+            )
+            ->groupBy('month')
+            ->get()
+            ->keyBy('month');
+
+        $months = [];
+        for ($i = 0; $i < 12; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $key = $month->format('Y-m');
+            $months[] = [
+                'month' => $key,
+                'label' => $month->format('M'),
+                'orders' => (int) ($rows[$key]->orders ?? 0),
+                'sales' => round((float) ($rows[$key]->sales ?? 0), 2),
+            ];
+        }
+
+        return $months;
     }
 }

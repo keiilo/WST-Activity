@@ -22,6 +22,8 @@ class ProductResource extends JsonResource
                 ),
 
                 'price' => $this->price,
+                'photo' => $this->photo,
+                'categoryName' => $this->whenLoaded('category', fn () => $this->category?->name),
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
             ],

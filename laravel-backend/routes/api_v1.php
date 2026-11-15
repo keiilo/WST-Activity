@@ -14,7 +14,10 @@ Route::get('products/queries', [ProductController::class, 'queries']);
 
 Route::get('products/stats', [ProductController::class, 'stats']);
 
-Route::apiResource('products', ProductController::class);
+// Creating a product requires a signed-in session; the rest stay public
+Route::middleware('auth:sanctum')->post('products', [ProductController::class, 'store'])->name('products.store');
+
+Route::apiResource('products', ProductController::class)->except('store');
 
 Route::apiResource('orders', OrderController::class);
 

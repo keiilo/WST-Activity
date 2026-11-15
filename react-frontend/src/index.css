@@ -1,13 +1,206 @@
+/* ============================================================
+   Theme tokens — "Midnight" (dark, default) and its light twin.
+   Every component reads these variables, so the toggle in the
+   sidebar re-colors the whole app by switching <html data-theme>.
+   ============================================================ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand */
+  --color-primary: #6d5ae6;        /* Violet — buttons, fills */
+  --color-primary-hover: #7f6ef0;
+  --color-primary-text: #b4a9fb;   /* Violet for text/links on dark */
+  --color-primary-soft: rgba(139, 124, 246, 0.16);
+  --color-on-primary: #ffffff;
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+
+  /* Surfaces */
+  --color-bg-page: #0b0c11;
+  --color-sidebar: #101118;
+  --color-bg-card: #15161e;
+  --color-bg-subtle: #1c1d28;      /* hover rows, bar tracks */
+  --color-bg-input: #0f1017;
+  --color-border: #252736;
+  --color-border-strong: #343647;
+
+  /* Text */
+  --color-text-dark: #eeedf6;      /* primary text */
+  --color-text-body: #c9c7d8;
+  --color-text-muted: #908ea6;
+  --color-text-faint: #64627a;
+
+  /* Status messages */
+  --ok-bg: rgba(74, 222, 128, 0.12);
+  --ok-text: #86efac;
+  --err-bg: rgba(248, 113, 113, 0.12);
+  --err-text: #fca5a5;
+
+  /* Accent tiles */
+  --tone-1-bg: rgba(139, 124, 246, 0.16); --tone-1-fg: #b4a9fb;
+  --tone-2-bg: rgba(56, 189, 248, 0.14);  --tone-2-fg: #7dd3fc;
+  --tone-3-bg: rgba(244, 114, 182, 0.14); --tone-3-fg: #f9a8d4;
+
+  /* Hero card */
+  --hero-bg: radial-gradient(circle at 0% 0%, rgba(139, 124, 246, 0.55), transparent 55%),
+             radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.35), transparent 50%),
+             #1b1840;
+  --hero-text-soft: #cfc9ff;
+
+  /* Charts */
+  --chart-grid: #232533;
+  --chart-tick: #7d7b93;
+  --chart-crosshair: #4a4c60;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-pop: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-primary: #5b47e0;
+  --color-primary-hover: #4a37c9;
+  --color-primary-text: #5442d4;
+  --color-primary-soft: #eeebff;
+  --color-on-primary: #ffffff;
+  --color-success: #15803d;
+  --color-danger: #dc2626;
+
+  --color-bg-page: #f6f6fb;
+  --color-sidebar: #ffffff;
+  --color-bg-card: #ffffff;
+  --color-bg-subtle: #f2f1f8;
+  --color-bg-input: #ffffff;
+  --color-border: #e6e5ef;
+  --color-border-strong: #d4d2e0;
+
+  --color-text-dark: #16141f;
+  --color-text-body: #3c3a4a;
+  --color-text-muted: #6e6b80;
+  --color-text-faint: #a3a1b3;
+
+  --ok-bg: #dcfce7;
+  --ok-text: #166534;
+  --err-bg: #fee2e2;
+  --err-text: #991b1b;
+
+  --tone-1-bg: #eeebff; --tone-1-fg: #5442d4;
+  --tone-2-bg: #e0f2fe; --tone-2-fg: #0369a1;
+  --tone-3-bg: #fce7f3; --tone-3-fg: #be185d;
+
+  --hero-bg: radial-gradient(circle at 0% 0%, rgba(167, 139, 250, 0.6), transparent 55%),
+             radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.45), transparent 50%),
+             #3b2fa8;
+  --hero-text-soft: #ddd8ff;
+
+  --chart-grid: #eeedf4;
+  --chart-tick: #7c7990;
+  --chart-crosshair: #c9c6d8;
+
+  --shadow-sm: 0 1px 2px rgba(22, 20, 31, 0.05);
+  --shadow-pop: 0 12px 28px rgba(22, 20, 31, 0.14);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-text-dark);
+  background: var(--color-bg-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background 0.2s, color 0.2s;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+a {
+  color: var(--color-primary-text);
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
+
+/* Shared buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn-ghost {
+  background: var(--color-bg-card);
+  border-color: var(--color-border);
+  color: var(--color-text-dark);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-subtle);
+}
+
+/* Shared form inputs (auth screens, product form) */
+.input {
+  padding: 11px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-input);
+  color: var(--color-text-dark);
+  font-size: 15px;
+}
+
+.input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.alert-ok,
+.alert-err {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.alert-ok { background: var(--ok-bg); color: var(--ok-text); }
+.alert-err { background: var(--err-bg); color: var(--err-text); }

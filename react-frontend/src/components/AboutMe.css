@@ -1,0 +1,243 @@
+.about {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 30px 32px 44px;
+}
+
+.about-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.about-head h1 {
+    margin: 0 0 4px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+}
+
+.about-head p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.about-status {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.about-status.is-ok {
+    background: var(--ok-bg);
+    color: var(--ok-text);
+}
+
+.about-status.is-error {
+    background: var(--err-bg);
+    color: var(--err-text);
+}
+
+.about-card {
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.about-card h3 {
+    margin: 26px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+}
+
+.about-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.about-avatar {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 24px 24px 24px 8px;
+    background: var(--hero-bg);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.about-profile h2 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.about-title {
+    margin: 0 0 6px;
+    color: var(--color-primary-text);
+    font-weight: 700;
+}
+
+.about-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.about-bio {
+    margin: 0;
+    line-height: 1.7;
+    color: var(--color-text-body);
+    white-space: pre-line;
+}
+
+.is-empty {
+    color: var(--color-text-faint) !important;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.chip button {
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.chip button:hover {
+    opacity: 1;
+}
+
+/* ---------- Edit form ---------- */
+.about-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field > span {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.field em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.field input,
+.field textarea,
+.skill-input {
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-input);
+    font-size: 15px;
+    color: var(--color-text-dark);
+}
+
+.field textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.field input:focus,
+.field textarea:focus,
+.skill-input:focus-within {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.skill-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+}
+
+.skill-input input {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    padding: 4px;
+    box-shadow: none !important;
+}
+
+.about-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+    .about {
+        padding: 18px 16px 32px;
+    }
+
+    .field-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-card {
+        padding: 20px;
+    }
+}

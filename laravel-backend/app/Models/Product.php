@@ -17,6 +17,7 @@ class Product extends Model
         'name',
         'description',
         'price',
+        'photo',
     ];
 
     public function category(): BelongsTo
