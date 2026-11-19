@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
-import { useAuth } from "../api/AuthContext";
+import { useProfile } from "../api/ProfileContext";
 import { useTheme } from "../api/ThemeContext";
 import Icon from "./icons";
 import AreaChart from "./charts/AreaChart";
@@ -22,7 +22,7 @@ function greeting() {
 const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
 function Dashboard() {
-    const { user } = useAuth();
+    const { profile } = useProfile();
     const { theme } = useTheme();
     const CHART_COLOR = singleColor(theme);
     const [stats, setStats] = useState(null);
@@ -34,7 +34,7 @@ function Dashboard() {
             .catch((err) => setError(err.message));
     }, []);
 
-    const firstName = user && user.name ? user.name.split(" ")[0] : "";
+    const firstName = profile.name ? profile.name.split(" ")[0] : "";
     const hello = greeting();
 
     const header = (

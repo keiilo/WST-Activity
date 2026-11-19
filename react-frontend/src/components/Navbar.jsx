@@ -1,23 +1,17 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../api/AuthContext';
+import { NavLink, Link } from 'react-router-dom';
+import { useProfile } from '../api/ProfileContext';
 import { useTheme } from '../api/ThemeContext';
 import Icon from './icons';
 
 // Sidebar navigation (stacks into a top bar on small screens — see Layout.css)
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { profile } = useProfile();
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
 
   // NavLink passes { isActive } so the current page can be highlighted
   const linkClass = ({ isActive }) => 'side-link' + (isActive ? ' is-active' : '');
-  const initial = user && user.name ? user.name.charAt(0).toUpperCase() : '?';
+  const initial = profile.name ? profile.name.charAt(0).toUpperCase() : '?';
 
   return (
     <aside className="sidebar">
@@ -44,16 +38,16 @@ export default function Navbar() {
         <NavLink to="/about" className={linkClass}><Icon name="user" />About Me</NavLink>
       </nav>
 
-      <div className="sidebar-user">
+      <Link to="/about" className="sidebar-user" title="Edit your profile">
         <span className="user-avatar">{initial}</span>
         <div className="user-meta">
-          <strong>{user && user.name}</strong>
-          <span>Signed in</span>
+          <strong>{profile.name}</strong>
+          <span>{profile.title || 'View profile'}</span>
         </div>
-        <button onClick={handleLogout} className="logout-btn" title="Logout" aria-label="Logout">
-          <Icon name="logout" />
-        </button>
-      </div>
+        <span className="logout-btn" aria-hidden="true">
+          <Icon name="edit" size={16} />
+        </span>
+      </Link>
     </aside>
   );
 }

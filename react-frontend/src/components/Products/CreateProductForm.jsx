@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
-import { getErrorMessage } from '../../api/AuthContext';
+import { getErrorMessage } from '../../api/errors';
 
 const emptyForm = { category_id: '', name: '', description: '', price: '' };
 

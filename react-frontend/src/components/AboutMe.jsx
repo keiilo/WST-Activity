@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth, getErrorMessage } from '../api/AuthContext';
+import { useProfile } from '../api/ProfileContext';
 import Icon from './icons';
 import './AboutMe.css';
 
@@ -7,27 +7,28 @@ import './AboutMe.css';
 const placeholders = {
   title: 'Add your title, e.g. Full-Stack Developer',
   location: 'Add your city',
+  email: 'Add your email',
   bio: 'Write a short introduction about yourself, your studies, and the kind of projects you enjoy building.',
 };
 
-const toForm = (user) => ({
-  name: user.name || '',
-  title: user.title || '',
-  location: user.location || '',
-  bio: user.bio || '',
-  skills: user.skills || [],
+const toForm = (profile) => ({
+  name: profile.name || '',
+  title: profile.title || '',
+  location: profile.location || '',
+  email: profile.email || '',
+  bio: profile.bio || '',
+  skills: profile.skills || [],
 });
 
 export default function AboutMe() {
-  const { user, updateProfile } = useAuth();
+  const { profile, updateProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState(() => toForm(user));
+  const [form, setForm] = useState(() => toForm(profile));
   const [skillInput, setSkillInput] = useState('');
   const [status, setStatus] = useState({ text: '', isError: false });
-  const [isSaving, setIsSaving] = useState(false);
 
   const startEditing = () => {
-    setForm(toForm(user));
+    setForm(toForm(profile));
     setSkillInput('');
     setStatus({ text: '', isError: false });
     setIsEditing(true);
@@ -57,31 +58,26 @@ export default function AboutMe() {
 
   const removeSkill = (skill) => setForm({ ...form, skills: form.skills.filter((s) => s !== skill) });
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSaving(true);
-    try {
-      // Include a skill still sitting in the input box
-      const pending = skillInput.trim();
-      const skills = pending && !form.skills.includes(pending) ? [...form.skills, pending] : form.skills;
-      const message = await updateProfile({ ...form, skills });
-      setStatus({ text: message, isError: false });
-      setIsEditing(false);
-    } catch (err) {
-      setStatus({ text: getErrorMessage(err, 'Could not save your profile.'), isError: true });
-    } finally {
-      setIsSaving(false);
-    }
+    // Include a skill still sitting in the input box
+    const pending = skillInput.trim();
+    const skills = pending && !form.skills.includes(pending) ? [...form.skills, pending] : form.skills;
+    const saved = updateProfile({ ...form, name: form.name.trim(), skills });
+    setStatus(saved
+      ? { text: 'Profile saved.', isError: false }
+      : { text: 'Saved for now, but this browser is blocking storage, so it will reset on refresh.', isError: true });
+    setIsEditing(false);
   };
 
-  const skills = user.skills || [];
+  const skills = profile.skills || [];
 
   return (
     <div className="about">
       <div className="about-head">
         <div>
           <h1>About Me</h1>
-          <p>Your public profile in this app.</p>
+          <p>Your profile, saved in this browser.</p>
         </div>
         {!isEditing && (
           <button className="btn btn-primary" onClick={startEditing}>
@@ -105,10 +101,16 @@ export default function AboutMe() {
             </label>
           </div>
 
-          <label className="field">
-            <span>Location</span>
-            <input name="location" value={form.location} onChange={handleChange} maxLength={100} placeholder="e.g. Calapan City, Philippines" />
-          </label>
+          <div className="field-row">
+            <label className="field">
+              <span>Location</span>
+              <input name="location" value={form.location} onChange={handleChange} maxLength={100} placeholder="e.g. Calapan City, Philippines" />
+            </label>
+            <label className="field">
+              <span>Email</span>
+              <input type="email" name="email" value={form.email} onChange={handleChange} maxLength={255} placeholder="you@example.com" />
+            </label>
+          </div>
 
           <label className="field">
             <span>Bio <em>{form.bio.length}/1000</em></span>
@@ -136,27 +138,27 @@ export default function AboutMe() {
           </div>
 
           <div className="about-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={isSaving}>{isSaving ? 'Saving...' : 'Save changes'}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setIsEditing(false)}>Cancel</button>
+            <button type="submit" className="btn btn-primary">Save changes</button>
           </div>
         </form>
       ) : (
         <div className="about-card">
           <div className="about-profile">
-            <div className="about-avatar">{user.name.charAt(0).toUpperCase()}</div>
+            <div className="about-avatar">{(profile.name || '?').charAt(0).toUpperCase()}</div>
             <div>
-              <h2>{user.name}</h2>
-              <p className={'about-title' + (user.title ? '' : ' is-empty')}>{user.title || placeholders.title}</p>
+              <h2>{profile.name}</h2>
+              <p className={'about-title' + (profile.title ? '' : ' is-empty')}>{profile.title || placeholders.title}</p>
               <p className="about-meta">
-                <span className={user.location ? '' : 'is-empty'}>{user.location || placeholders.location}</span>
+                <span className={profile.location ? '' : 'is-empty'}>{profile.location || placeholders.location}</span>
                 <span>·</span>
-                <span>{user.email}</span>
+                <span className={profile.email ? '' : 'is-empty'}>{profile.email || placeholders.email}</span>
               </p>
             </div>
           </div>
 
           <h3>Bio</h3>
-          <p className={'about-bio' + (user.bio ? '' : ' is-empty')}>{user.bio || placeholders.bio}</p>
+          <p className={'about-bio' + (profile.bio ? '' : ' is-empty')}>{profile.bio || placeholders.bio}</p>
 
           <h3>Skills</h3>
           {skills.length ? (

@@ -3,10 +3,10 @@ import App from './App';
 
 jest.mock('./api/axios', () => ({
   __esModule: true,
-  default: { get: jest.fn(() => Promise.reject(new Error('not signed in'))), post: jest.fn() },
+  default: { get: jest.fn(() => new Promise(() => {})), post: jest.fn() },
 }));
 
-test('shows the login screen when there is no session', async () => {
+test('opens straight to the dashboard without a login', () => {
   render(<App />);
-  expect(await screen.findByText(/account login/i)).toBeInTheDocument();
+  expect(screen.getByText(/loading stats/i)).toBeInTheDocument();
 });
