@@ -1,32 +1,35 @@
 import React, { useState } from 'react';
 
 /**
- * Horizontal bar chart, one hue, sorted largest first, value printed at each bar tip.
+ * Horizontal bar chart, one hue, value printed at each bar tip.
  * items: [{ name, value, detail }]
+ * sort: true = largest first; false = keep the order given (e.g. a query's ORDER BY)
+ * labelWidth: px reserved for the names (wider for product names)
  */
-export default function BarList({ items, color = '#2a78d6', formatValue }) {
+export default function BarList({ items, color = '#2a78d6', formatValue, sort = true, labelWidth = 90, dense = false }) {
   const [active, setActive] = useState(null);
-  const sorted = [...items].sort((a, b) => b.value - a.value);
-  const max = Math.max(...sorted.map((item) => item.value), 1);
+  const rows = sort ? [...items].sort((a, b) => b.value - a.value) : items;
+  const max = Math.max(...rows.map((item) => item.value), 1);
 
   return (
-    <ul className="barlist">
-      {sorted.map((item) => (
+    <ul className={'barlist' + (dense ? ' barlist-dense' : '')}>
+      {rows.map((item, i) => (
         <li
-          key={item.name}
+          key={i + item.name}
           className="barlist-row"
-          onPointerEnter={() => setActive(item.name)}
+          style={{ gridTemplateColumns: `${labelWidth}px minmax(0, 1fr)` }}
+          onPointerEnter={() => setActive(i)}
           onPointerLeave={() => setActive(null)}
         >
-          <span className="barlist-name">{item.name}</span>
+          <span className="barlist-name" title={item.name}>{item.name}</span>
           <div className="barlist-track">
             <div
               className="barlist-bar"
-              style={{ width: `calc((100% - 104px) * ${item.value / max})`, background: color, opacity: active && active !== item.name ? 0.45 : 1 }}
+              style={{ width: `calc((100% - 104px) * ${item.value / max})`, background: color, opacity: active !== null && active !== i ? 0.45 : 1 }}
             />
             <span className="barlist-value">{formatValue(item.value)}</span>
           </div>
-          {active === item.name && item.detail && <div className="chart-tooltip barlist-tooltip">{item.detail}</div>}
+          {active === i && item.detail && <div className="chart-tooltip barlist-tooltip">{item.detail}</div>}
         </li>
       ))}
     </ul>

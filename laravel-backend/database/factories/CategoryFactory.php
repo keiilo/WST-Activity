@@ -17,8 +17,9 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
+        // Real category names so the Activity 5 queries (Electronics, Books) return data
         return [
-            'name' => $this->faker->unique()->word(),
+            'name' => $this->faker->unique()->randomElement(['Electronics', 'Books', 'Clothing', 'Toys', 'Food']),
             'description' => $this->faker->sentence(),
         ];
     }

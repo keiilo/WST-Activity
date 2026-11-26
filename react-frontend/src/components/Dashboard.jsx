@@ -8,6 +8,7 @@ import AreaChart from "./charts/AreaChart";
 import DonutChart from "./charts/DonutChart";
 import BarList from "./charts/BarList";
 import Sparkline from "./charts/Sparkline";
+import Queries from "./Queries";
 import { formatPeso, formatCompactPeso, formatNumber, seriesColors, singleColor } from "./charts/chartUtils";
 import "./Dashboard.css";
 
@@ -207,6 +208,8 @@ function Dashboard() {
                     </ul>
                 </div>
             </section>
+
+            <Queries />
         </div>
     );
 }

@@ -1,0 +1,197 @@
+.query-section {
+    margin: 30px 0 14px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.query-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.query-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.query-card-wide {
+    grid-column: 1 / -1;
+}
+
+.query-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.query-card-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.query-letter {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.query-chart {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.query-note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+}
+
+.barlist-dense {
+    gap: 10px;
+}
+
+.barlist-dense .barlist-bar {
+    height: 14px;
+}
+
+/* B1: share of products that pass the filter */
+.meter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.meter-figure {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.meter-figure strong {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.meter-figure span {
+    color: var(--color-text-muted);
+}
+
+.meter-track {
+    height: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-bg-subtle);
+}
+
+.meter-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.meter-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--color-text-body);
+}
+
+.meter-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meter-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.meter-legend i.meter-rest {
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-strong);
+}
+
+/* C: aggregate tiles + range chart */
+.agg-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px;
+    align-items: center;
+}
+
+.agg-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.agg-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-bg-subtle);
+}
+
+.agg-tile span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.agg-tile strong {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+@media (max-width: 1000px) {
+    .query-grid,
+    .agg-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Query charts sit at the bottom of the dashboard */
+.query-block {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--color-border);
+}
+
+.query-intro h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.query-intro p {
+    margin: 0;
+    color: var(--color-text-muted);
+}

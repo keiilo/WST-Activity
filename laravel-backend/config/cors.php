@@ -20,7 +20,7 @@ return [
     'allowed_methods' => ['*'],
 
     // Cookie-based auth cannot use '*' — the exact frontend origins must be listed
-    'allowed_origins' => ['http://localhost:3000', 'http://localhost:5173'],
+    'allowed_origins' => ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'],
 
     'allowed_origins_patterns' => [],
 

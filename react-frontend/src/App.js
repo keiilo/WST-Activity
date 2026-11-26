@@ -18,6 +18,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/product" element={<Products />} />
               <Route path="/product/create" element={<CreateProductForm />} />
+              <Route path="/queries" element={<Navigate to="/dashboard" replace />} />
               <Route path="/about" element={<AboutMe />} />
             </Route>
 
@@ -31,3 +32,4 @@ function App() {
 }
 
 export default App;
+
